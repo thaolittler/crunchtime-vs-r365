@@ -1,6 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    (function() {
+      var correct = "opsexcellence";
+      var stored = sessionStorage.getItem("auth");
+      if (stored !== correct) {
+        var input = prompt("Enter password to access this page:");
+        if (input !== correct) {
+          document.write("<style>body{display:none}</style>");
+          alert("Incorrect password.");
+          location.reload();
+        } else {
+          sessionStorage.setItem("auth", correct);
+        }
+      }
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crunchtime vs. Restaurant365 | Head-to-Head Comparison</title>
