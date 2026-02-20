@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Crunchtime Battle Cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --red:#FA5959;--red-h:#E64545;--teal:#00A3A0;--navy:#132D74;
+  --gold:#EEA710;--cream:#F2F0E9;--cool:#F4F6FA;--white:#FBFBFB;
+  --b-lt:#E8E9F0;--b-md:#D9D9D9;--txt:#1A1A2E;--mid:#4A4A6A;--muted:#7A7A9A;
+  --r:12px;
+}
+html{font-size:13px;}
+body{font-family:'Roboto',sans-serif;background:var(--cool);color:var(--txt);-webkit-font-smoothing:antialiased;min-height:100vh;}
+
+/* ── SHELL ── */
+.shell{max-width:1280px;margin:0 auto;padding:0 20px 40px;}
+
+/* ── TOP BAR ── */
+.topbar{
+  background:linear-gradient(135deg,var(--teal) 0%,var(--navy) 100%);
+  padding:0 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:52px;margin-bottom:20px;
+}
+.topbar-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#fff;letter-spacing:-0.3px;}
+.topbar-logo svg{width:26px;height:26px;}
+.topbar-label{font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);letter-spacing:1.5px;text-transform:uppercase;}
+.topbar-pill{
+  background:var(--red);color:#fff;font-size:11px;font-weight:700;
+  padding:4px 12px;border-radius:20px;letter-spacing:0.5px;
+}
+
+/* ── COMPETITOR TABS ── */
+.comp-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.comp-tab{
+  padding:10px 22px;border-radius:8px;font-size:13px;font-weight:700;
+  border:2px solid var(--b-lt);background:#fff;color:var(--mid);cursor:pointer;
+  transition:all .18s;display:flex;align-items:center;gap:8px;
+}
+.comp-tab:hover{border-color:var(--navy);color:var(--navy);}
+.comp-tab.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+.comp-tab .tab-dot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.5;}
+.comp-tab.active .tab-dot{opacity:1;}
+
+/* ── CARD PANEL ── */
+.card-panel{display:none;}
+.card-panel.active{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto auto;gap:10px;}
+
+/* ── CELLS ── */
+.cell{
+  background:#fff;border-radius:var(--r);border:1px solid var(--b-lt);
+  padding:18px 20px;
+}
+.cell.span2{grid-column:span 2;}
+.cell.span3{grid-column:span 3;}
+
+.cell-label{
+  font-size:10px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;
+  margin-bottom:10px;display:flex;align-items:center;gap:6px;
+}
+.cell-label::before{content:'';display:block;width:3px;height:12px;border-radius:2px;}
+.lbl-teal{color:var(--teal);}  .lbl-teal::before{background:var(--teal);}
+.lbl-red{color:var(--red);}    .lbl-red::before{background:var(--red);}
+.lbl-gold{color:#B8820A;}      .lbl-gold::before{background:var(--gold);}
+.lbl-navy{color:var(--navy);}  .lbl-navy::before{background:var(--navy);}
+.lbl-muted{color:var(--muted);}.lbl-muted::before{background:var(--b-md);}
+
+.cell h3{font-size:14px;font-weight:800;color:var(--navy);margin-bottom:6px;line-height:1.3;}
+.cell p{font-size:12.5px;color:var(--mid);line-height:1.55;}
+
+/* ── COMPETITOR HEADER ── */
+.comp-header{
+  grid-column:span 3;
+  background:var(--navy);border-radius:var(--r);
+  padding:20px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.comp-header-left{display:flex;align-items:center;gap:16px;}
+.comp-avatar{
+  width:52px;height:52px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:900;color:#fff;flex-shrink:0;
+}
+.comp-name{font-size:20px;font-weight:900;color:#fff;letter-spacing:-0.3px;}
+.comp-tagline{font-size:12px;color:rgba(255,255,255,0.6);margin-top:2px;font-weight:500;}
+.comp-threat{
+  display:flex;align-items:center;gap:24px;flex-shrink:0;
+}
+.threat-block{text-align:center;}
+.threat-label{font-size:10px;font-weight:700;color:rgba(255,255,255,0.5);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.threat-dots{display:flex;gap:4px;justify-content:center;}
+.dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.2);}
+.dot.on-red{background:var(--red);}
+.dot.on-gold{background:var(--gold);}
+.dot.on-teal{background:var(--teal);}
+.threat-divider{width:1px;height:36px;background:rgba(255,255,255,0.15);}
+
+/* ── BULLET LISTS ── */
+ul.bc{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:2px;}
+ul.bc li{font-size:12.5px;color:var(--mid);line-height:1.45;padding-left:16px;position:relative;}
+ul.bc li::before{content:'';position:absolute;left:0;top:6px;width:6px;height:6px;border-radius:50%;}
+ul.bc.wins li::before{background:var(--teal);}
+ul.bc.gaps li::before{background:var(--gold);}
+ul.bc.obj li::before{background:var(--b-md);}
+ul.bc li strong{color:var(--txt);font-weight:700;}
+
+/* ── SIGNAL ROWS ── */
+.signal-row{display:flex;flex-direction:column;gap:7px;margin-top:2px;}
+.signal{
+  display:flex;align-items:flex-start;gap:8px;
+  background:var(--cool);border-radius:6px;padding:8px 10px;
+}
+.signal-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+.signal-text{font-size:12px;color:var(--mid);line-height:1.45;}
+.signal-text strong{color:var(--txt);}
+
+/* ── OBJECTION BLOCK ── */
+.obj-block{border-left:3px solid var(--b-lt);padding-left:12px;margin-bottom:12px;}
+.obj-block:last-child{margin-bottom:0;}
+.obj-q{font-size:12px;font-weight:700;color:var(--txt);margin-bottom:5px;font-style:italic;}
+.obj-a{font-size:12px;color:var(--mid);line-height:1.5;}
+.obj-a em{color:var(--navy);font-style:normal;font-weight:500;}
+
+/* ── QUOTE STRIP ── */
+.quote-strip{
+  background:var(--cream);border:1px solid var(--b-lt);border-radius:var(--r);
+  padding:16px 20px;display:flex;align-items:flex-start;gap:12px;
+}
+.quote-strip .qs-mark{font-size:28px;color:var(--teal);line-height:1;font-family:Georgia,serif;opacity:0.5;flex-shrink:0;}
+.quote-strip .qs-body{}
+.quote-strip .qs-text{font-size:12.5px;font-weight:700;color:var(--navy);line-height:1.45;margin-bottom:5px;}
+.quote-strip .qs-attr{font-size:11px;color:var(--muted);}
+
+/* ── NARRATIVE CHIPS ── */
+.narrative{display:flex;flex-direction:column;gap:8px;margin-top:2px;}
+.narr-item{
+  border-radius:8px;padding:10px 12px;
+}
+.narr-theirs{background:rgba(250,89,89,0.07);border:1px solid rgba(250,89,89,0.18);}
+.narr-ours{background:rgba(0,163,160,0.07);border:1px solid rgba(0,163,160,0.2);}
+.narr-label{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.narr-theirs .narr-label{color:var(--red);}
+.narr-ours .narr-label{color:var(--teal);}
+.narr-text{font-size:12px;color:var(--mid);line-height:1.45;}
+
+/* ── PROOF ROW ── */
+.proof-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+.proof-chip{
+  background:var(--navy);color:#fff;font-size:11px;font-weight:700;
+  padding:5px 12px;border-radius:20px;letter-spacing:0.3px;
+}
+.proof-stat{
+  background:linear-gradient(135deg,var(--teal),var(--navy));color:#fff;
+  font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px;
+}
+
+/* ── PRINT ── */
+@media print{
+  body{background:#fff;}
+  .topbar{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .comp-tabs{display:none;}
+  .card-panel{display:grid!important;}
+  .comp-header{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  @page{size:landscape;margin:10mm;}
+}
+
+/* ── ACTIONS BAR ── */
+.actions-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;flex-wrap:wrap;gap:10px;
+}
+.actions-left{font-size:12px;color:var(--muted);font-weight:500;}
+.btn-print{
+  background:var(--red);color:#fff;border:none;border-radius:6px;
+  padding:8px 18px;font-family:'Roboto',sans-serif;font-size:12px;font-weight:700;
+  cursor:pointer;transition:background .18s;display:flex;align-items:center;gap:6px;
+}
+.btn-print:hover{background:var(--red-h);}
+.btn-outline{
+  background:#fff;color:var(--navy);border:1.5px solid var(--b-lt);border-radius:6px;
+  padding:8px 18px;font-family:'Roboto',sans-serif;font-size:12px;font-weight:700;
+  cursor:pointer;transition:all .18s;
+}
+.btn-outline:hover{border-color:var(--navy);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 26 26" fill="none"><rect width="26" height="26" rx="6" fill="#FA5959"/><path d="M6 13C6 9.13 9.13 6 13 6C15.26 6 17.28 7.1 18.56 8.84L16.08 10.45C15.29 9.38 14.22 8.68 13 8.68C10.66 8.68 8.68 10.66 8.68 13C8.68 15.34 10.66 17.32 13 17.32C14.28 17.32 15.4 16.72 16.18 15.73L18.65 17.35C17.36 19.03 15.3 20 13 20C9.13 20 6 16.87 6 13Z" fill="white"/></svg>
+    Crunchtime
+  </div>
+  <div class="topbar-label">Competitive Battle Cards</div>
+  <div class="topbar-pill">Sales Confidential</div>
+</div>
+
+<div class="shell">
+
+  <div class="actions-bar">
+    <div class="actions-left">3 competitors · Click a card to switch · Use browser print for PDF export</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-outline" onclick="window.print()">🖨 Print / Save PDF</button>
+      <button class="btn-print" onclick="alert('Request Demo flow here')">Request Demo</button>
+    </div>
+  </div>
+
+  <!-- COMPETITOR TABS -->
+  <div class="comp-tabs">
+    <button class="comp-tab active" onclick="showCard('r365',this)">
+      <span class="tab-dot"></span> Restaurant365
+    </button>
+    <button class="comp-tab" onclick="showCard('fourth',this)">
+      <span class="tab-dot"></span> Fourth (HotSchedules)
+    </button>
+    <button class="comp-tab" onclick="showCard('synergy',this)">
+      <span class="tab-dot"></span> SynergySuite
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       BATTLE CARD 1 — RESTAURANT365
+  ═══════════════════════════════════════════════════ -->
+  <div id="card-r365" class="card-panel active">
+
+    <!-- HEADER -->
+    <div class="comp-header">
+      <div class="comp-header-left">
+        <div class="comp-avatar" style="background:rgba(250,89,89,0.25);">R3</div>
+        <div>
+          <div class="comp-name">Restaurant365</div>
+          <div class="comp-tagline">The Closest & Most Dangerous Rival — accounting-native back-office platform</div>
+        </div>
+      </div>
+      <div class="comp-threat">
+        <div class="threat-block">
+          <div class="threat-label">Overall Threat</div>
+          <div class="threat-dots">
+            <div class="dot on-red"></div><div class="dot on-red"></div><div class="dot on-red"></div><div class="dot on-red"></div><div class="dot"></div>
+          </div>
+        </div>
+        <div class="threat-divider"></div>
+        <div class="threat-block">
+          <div class="threat-label">Win Rate Risk</div>
+          <div class="threat-dots">
+            <div class="dot on-gold"></div><div class="dot on-gold"></div><div class="dot on-gold"></div><div class="dot"></div><div class="dot"></div>
+          </div>
+        </div>
+        <div class="threat-divider"></div>
+        <div class="threat-block">
+          <div class="threat-label">Deal Type</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.85);font-weight:700;margin-top:4px;">Direct Displacement</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 1 -->
+    <!-- THEIR NARRATIVE vs OURS -->
+    <div class="cell span2">
+      <div class="cell-label lbl-navy">Narrative Battle</div>
+      <div class="narrative">
+        <div class="narr-item narr-theirs">
+          <div class="narr-label">Their Pitch</div>
+          <div class="narr-text">"Why manage two vendors? R365 brings accounting, inventory, and labor into one platform — no reconciliation, no data delays, no extra integrations. Crunchtime is old technology stitched together with third parties."</div>
+        </div>
+        <div class="narr-item narr-ours">
+          <div class="narr-label">Our Counter</div>
+          <div class="narr-text">"One system sounds good — until you realize R365 still needs a second vendor for ops execution, food safety, kitchen management, and learning. We eliminate that second vendor. And no back-office platform has the food cost depth we do. What's costing you more — your accounting workflow or your food cost variance?"</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WIN SIGNALS -->
+    <div class="cell">
+      <div class="cell-label lbl-teal">Win Signals for Us</div>
+      <div class="signal-row">
+        <div class="signal"><div class="signal-icon">🎯</div><div class="signal-text"><strong>VP of Ops is the champion.</strong> Ops leaders feel food cost pain. Lead there before CFO gets in the room.</div></div>
+        <div class="signal"><div class="signal-icon">📍</div><div class="signal-text"><strong>50+ locations with growth plans.</strong> Crunchtime's enterprise proof (Chipotle, Domino's) closes scale doubts fast.</div></div>
+        <div class="signal"><div class="signal-icon">🌍</div><div class="signal-text"><strong>International footprint.</strong> R365 is US-only. Any global brand is our deal.</div></div>
+        <div class="signal"><div class="signal-icon">⚡</div><div class="signal-text"><strong>Food cost variance is the stated pain.</strong> Quantify their variance in discovery — show the annual dollar loss. Then show our 3–5% benchmark.</div></div>
+      </div>
+    </div>
+
+    <!-- ROW 2 -->
+    <!-- WHERE WE WIN -->
+    <div class="cell">
+      <div class="cell-label lbl-teal">Where We Win</div>
+      <ul class="bc wins">
+        <li><strong>Inventory depth</strong> — A vs. T at item level, perpetual counting, 3–5% food cost savings benchmark. R365 built inventory around accounting; we built it around the kitchen.</li>
+        <li><strong>Complete ops suite</strong> — task management, audits, food safety, kitchen management, L&D. R365 has none of these natively.</li>
+        <li><strong>Enterprise credibility</strong> — Chipotle, Domino's, Five Guys at scale. R365 cannot claim this.</li>
+        <li><strong>POS integrations</strong> — 20+ native bidirectional integrations. R365's ecosystem is narrower.</li>
+        <li><strong>Global capability</strong> — 100+ countries, multi-currency, local labor law. R365 is primarily US.</li>
+      </ul>
+    </div>
+
+    <!-- WHERE THEY PUSH BACK -->
+    <div class="cell">
+      <div class="cell-label lbl-gold">Their Attack Surface</div>
+      <ul class="bc gaps">
+        <li><strong>No native accounting.</strong> When CFO drives evaluation, R365's single-system story lands hard. Counter early — get to CFO before R365 does.</li>
+        <li><strong>"Older technology."</strong> R365 frames us as legacy. Counter: depth is not legacy. Our food cost engine is what Chipotle runs on.</li>
+        <li><strong>Perceived complexity.</strong> "Crunchtime needs a dedicated admin." Counter with implementation support and reference customers at similar size.</li>
+        <li><strong>Mid-market flexibility.</strong> R365 is seen as more configurable for 50–200 location operators. Know your prospect's size before you pitch.</li>
+      </ul>
+    </div>
+
+    <!-- OBJECTIONS -->
+    <div class="cell">
+      <div class="cell-label lbl-navy">Objection Responses</div>
+      <div class="obj-block">
+        <div class="obj-q">"R365 is one system — accounting plus ops. Simpler."</div>
+        <div class="obj-a">R365 still requires a separate ops execution, food safety, and L&D vendor. It's one system for accounting, not one system for operations. <em>We're the only complete ops suite — and we connect to your accounting layer in days.</em></div>
+      </div>
+      <div class="obj-block">
+        <div class="obj-q">"Our CFO prefers R365."</div>
+        <div class="obj-a">Get in front of the VP of Ops first. <em>When the ops leader is your champion, the CFO conversation shifts from "which accounting system" to "how do we fix our food cost problem."</em></div>
+      </div>
+      <div class="obj-block">
+        <div class="obj-q">"We're already evaluating both."</div>
+        <div class="obj-a"><em>Run the math together.</em> "If your revenue is $X and food cost variance is 2%, that's $Y leaving the table every year. Our operators recover 3–5%. R365 has no comparable benchmark to offer you."</div>
+      </div>
+    </div>
+
+    <!-- ROW 3 — PROOF + QUOTE -->
+    <div class="cell span2">
+      <div class="cell-label lbl-teal">Drop These Numbers</div>
+      <div class="proof-row" style="margin-bottom:14px;">
+        <span class="proof-stat">7% food cost variance reduction</span>
+        <span class="proof-stat">2% labor cost savings</span>
+        <span class="proof-stat">3–5% food cost savings benchmark</span>
+        <span class="proof-chip">Chipotle</span>
+        <span class="proof-chip">Domino's</span>
+        <span class="proof-chip">Five Guys</span>
+        <span class="proof-chip">Dunkin'</span>
+        <span class="proof-chip">150K+ locations</span>
+      </div>
+      <div class="quote-strip">
+        <div class="qs-mark">"</div>
+        <div class="qs-body">
+          <div class="qs-text">You can't do what we do at scale without delivering on operations execution at a very high level, and our partnership with Crunchtime has helped us do that.</div>
+          <div class="qs-attr">Scott Boatwright, CEO — Chipotle</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BUYING COMMITTEE -->
+    <div class="cell">
+      <div class="cell-label lbl-navy">Buying Committee</div>
+      <ul class="bc obj">
+        <li><strong>VP / Director of Ops</strong> — Your champion. Lead here. They feel the food cost and execution pain daily.</li>
+        <li><strong>CFO</strong> — R365's ally. Get ahead of this — bring your ROI model before R365 gets in front of them.</li>
+        <li><strong>IT / CTO</strong> — Evaluates integrations. Crunchtime's 20+ POS integrations is a strong counter to R365's ecosystem narrative.</li>
+        <li><strong>COO / CEO</strong> — Exec sponsor. Lead with named brands and enterprise proof. Growth story matters here.</li>
+      </ul>
+    </div>
+
+  </div><!-- /card-r365 -->
+
+
+  <!-- ═══════════════════════════════════════════════════
+       BATTLE CARD 2 — FOURTH (HOTSCHEDULES)
+  ═══════════════════════════════════════════════════ -->
+  <div id="card-fourth" class="card-panel">
+
+    <div class="comp-header">
+      <div class="comp-header-left">
+        <div class="comp-avatar" style="background:rgba(0,163,160,0.3);">4th</div>
+        <div>
+          <div class="comp-name">Fourth (HotSchedules)</div>
+          <div class="comp-tagline">The Workforce Management Specialist — dominant in labor & scheduling, expanding into back-of-house</div>
+        </div>
+      </div>
+      <div class="comp-threat">
+        <div class="threat-block">
+          <div class="threat-label">Overall Threat</div>
+          <div class="threat-dots">
+            <div class="dot on-red"></div><div class="dot on-red"></div><div class="dot on-red"></div><div class="dot"></div><div class="dot"></div>
+          </div>
+        </div>
+        <div class="threat-divider"></div>
+        <div class="threat-block">
+          <div class="threat-label">Win Rate Risk</div>
+          <div class="threat-dots">
+            <div class="dot on-gold"></div><div class="dot on-gold"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          </div>
+        </div>
+        <div class="threat-divider"></div>
+        <div class="threat-block">
+          <div class="threat-label">Deal Type</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.85);font-weight:700;margin-top:4px;">Often Co-exist / Displace</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NARRATIVE -->
+    <div class="cell span2">
+      <div class="cell-label lbl-navy">Narrative Battle</div>
+      <div class="narrative">
+        <div class="narr-item narr-theirs">
+          <div class="narr-label">Their Pitch</div>
+          <div class="narr-text">"Fourth is the labor platform your operators actually love using. Mobile-first, intuitive scheduling, and an NPS that proves it. Crunchtime's scheduling tools are confusing for managers and operators consistently say they need a dedicated person just to keep it running."</div>
+        </div>
+        <div class="narr-item narr-ours">
+          <div class="narr-label">Our Counter</div>
+          <div class="narr-text">"Fourth is a scheduling tool. Crunchtime is an operations platform. When labor is your only problem, Fourth competes. But when food cost variance, inventory accuracy, kitchen management, ops execution, and training are also problems — Fourth can't touch us. We also include scheduling. They don't include any of what we do beyond it."</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WIN SIGNALS -->
+    <div class="cell">
+      <div class="cell-label lbl-teal">Win Signals for Us</div>
+      <div class="signal-row">
+        <div class="signal"><div class="signal-icon">📦</div><div class="signal-text"><strong>Food cost is the primary pain.</strong> Fourth has no inventory or food cost management. This is our deal entirely.</div></div>
+        <div class="signal"><div class="signal-icon">✅</div><div class="signal-text"><strong>Prospect mentions ops execution gaps.</strong> Incomplete tasks, failed audits, inconsistency across stores. Fourth has no answer here.</div></div>
+        <div class="signal"><div class="signal-icon">🎓</div><div class="signal-text"><strong>Training & retention are pain points.</strong> Our native L&D module is a clear win — Fourth has no learning platform.</div></div>
+        <div class="signal"><div class="signal-icon">🔗</div><div class="signal-text"><strong>They currently use Fourth.</strong> Reframe as "you have your scheduling handled — now let's solve everything Fourth can't."</div></div>
+      </div>
+    </div>
+
+    <!-- WHERE WE WIN -->
+    <div class="cell">
+      <div class="cell-label lbl-teal">Where We Win</div>
+      <ul class="bc wins">
+        <li><strong>Food cost & inventory</strong> — Fourth has no food management module. This entire category is ours.</li>
+        <li><strong>Ops execution</strong> — Task management, audits, food safety, brand standards enforcement. Fourth has nothing comparable.</li>
+        <li><strong>Kitchen management</strong> — Crunchtime Kitchen (KDS + production planning) is unique. Fourth doesn't play here.</li>
+        <li><strong>Learning & Development</strong> — Native LMS connected to scheduling and ops. Fourth has no L&D offering.</li>
+        <li><strong>Product quality score</strong> — Crunchtime scores higher than Fourth in head-to-head product quality reviews.</li>
+      </ul>
+    </div>
+
+    <!-- WHERE THEY PUSH BACK -->
+    <div class="cell">
+      <div class="cell-label lbl-gold">Their Attack Surface</div>
+      <ul class="bc gaps">
+        <li><strong>Higher NPS / user satisfaction.</strong> Fourth's hourly workers and managers rate the app more favorably. Counter: satisfaction for scheduling UX vs. business outcomes are different metrics.</li>
+        <li><strong>Scheduling UX is cleaner.</strong> Crunchtime's scheduling tools are described as "confusing." Know this and don't oversell the scheduling module — lead with food cost and ops depth instead.</li>
+        <li><strong>Mobile-first for hourly workers.</strong> Fourth's employee-facing app is better loved. Counter with our mobile ops execution tools and the manager workflow, not the crew-facing layer.</li>
+        <li><strong>Labor forecasting depth.</strong> Fourth's workforce forecasting is their core product. Acknowledge it, then pivot to the operational decisions that sit upstream of scheduling.</li>
+      </ul>
+    </div>
+
+    <!-- OBJECTIONS -->
+    <div class="cell">
+      <div class="cell-label lbl-navy">Objection Responses</div>
+      <div class="obj-block">
+        <div class="obj-q">"Our managers love Fourth. Why would we switch?"</div>
+        <div class="obj-a">You might not need to fully switch. <em>"If Fourth is handling scheduling well, the question is what's happening with food cost, execution consistency, and training. Those are the gaps Fourth leaves open — and they're costing you more than a scheduling tool can recover."</em></div>
+      </div>
+      <div class="obj-block">
+        <div class="obj-q">"Fourth has a better NPS than Crunchtime."</div>
+        <div class="obj-a"><em>"NPS for a scheduling app measures how much hourly workers like the shift-swap feature. Our customer metric is food cost variance and audit scores."</em> Pull the Chipotle and Domino's references — those brands evaluated every option and chose Crunchtime.</div>
+      </div>
+      <div class="obj-block">
+        <div class="obj-q">"We already use Fourth and it's working."</div>
+        <div class="obj-a">Don't fight it. <em>"Fourth handles scheduling. We handle everything else — inventory, food cost, kitchen management, ops execution, learning. The question is: do you have a tool for those?"</em> If not, Crunchtime is additive, not a replacement argument.</div>
+      </div>
+    </div>
+
+    <!-- PROOF + QUOTE -->
+    <div class="cell span2">
+      <div class="cell-label lbl-teal">Drop These Numbers</div>
+      <div class="proof-row" style="margin-bottom:14px;">
+        <span class="proof-stat">7% food cost variance reduction</span>
+        <span class="proof-stat">8.75% fewer inaccurate orders</span>
+        <span class="proof-stat">2% labor cost savings</span>
+        <span class="proof-chip">Food cost: Fourth has zero capability</span>
+        <span class="proof-chip">Ops Execution: Fourth has zero capability</span>
+        <span class="proof-chip">L&D: Fourth has zero capability</span>
+      </div>
+      <div class="quote-strip">
+        <div class="qs-mark">"</div>
+        <div class="qs-body">
+          <div class="qs-text">We're actually saving tens of thousands of dollars within our organization — and we're able to open a new restaurant knowing we have this toolbox of forms and resources available to drive success.</div>
+          <div class="qs-attr">Ken Guardino, Ops Services Director — Tacala (Taco Bell Franchisee, 300+ units)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BUYING COMMITTEE -->
+    <div class="cell">
+      <div class="cell-label lbl-navy">Buying Committee</div>
+      <ul class="bc obj">
+        <li><strong>VP / Director of Ops</strong> — Key champion. If they're evaluating Fourth, they're thinking about labor. Expand the conversation to food cost and execution — those are your ground.</li>
+        <li><strong>HR / People Ops</strong> — Fourth's champion internally. Acknowledge scheduling UX, then shift to L&D and retention outcomes Crunchtime drives.</li>
+        <li><strong>District / Regional Managers</strong> — End users. Fourth wins on simplicity perception here. Counter with mobile ops execution and task tools they'll use daily.</li>
+        <li><strong>CFO</strong> — Will respond to the food cost savings argument. Fourth has no equivalent ROI number to offer on this dimension.</li>
+      </ul>
+    </div>
+
+  </div><!-- /card-fourth -->
+
+
+  <!-- ═══════════════════════════════════════════════════
+       BATTLE CARD 3 — SYNERGYSUITE
+  ═══════════════════════════════════════════════════ -->
+  <div id="card-synergy" class="card-panel">
+
+    <div class="comp-header">
+      <div class="comp-header-left">
+        <div class="comp-avatar" style="background:rgba(238,167,16,0.3);">SS</div>
+        <div>
+          <div class="comp-name">SynergySuite</div>
+          <div class="comp-tagline">The Agile Challenger — modern, simpler positioning targeting growth-stage multi-unit operators</div>
+        </div>
+      </div>
+      <div class="comp-threat">
+        <div class="threat-block">
+          <div class="threat-label">Overall Threat</div>
+          <div class="threat-dots">
+            <div class="dot on-red"></div><div class="dot on-red"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          </div>
+        </div>
+        <div class="threat-divider"></div>
+        <div class="threat-block">
+          <div class="threat-label">Win Rate Risk</div>
+          <div class="threat-dots">
+            <div class="dot on-gold"></div><div class="dot on-gold"></div><div class="dot on-gold"></div><div class="dot"></div><div class="dot"></div>
+          </div>
+        </div>
+        <div class="threat-divider"></div>
+        <div class="threat-block">
+          <div class="threat-label">Deal Type</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.85);font-weight:700;margin-top:4px;">Growth Segment Risk</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NARRATIVE -->
+    <div class="cell span2">
+      <div class="cell-label lbl-navy">Narrative Battle</div>
+      <div class="narrative">
+        <div class="narr-item narr-theirs">
+          <div class="narr-label">Their Pitch</div>
+          <div class="narr-text">"Why overpay for Crunchtime's complexity when SynergySuite delivers the same capabilities — inventory, labor, scheduling, food safety — in a platform your managers will actually use? AI-powered forecasting, modern architecture, and a fraction of the implementation burden. Crunchtime is built for Chipotle, not for you."</div>
+        </div>
+        <div class="narr-item narr-ours">
+          <div class="narr-label">Our Counter</div>
+          <div class="narr-text">"Simpler sounds good until you outgrow it. SynergySuite works fine at 30 locations. What happens at 150? Crunchtime is the platform that Chipotle, Domino's, and Five Guys chose — because it performs at scale, not just at launch. The brands that tried 'easier' at 50 locations are rebuilding their stack at 200. We're the last platform you'll need to switch to."</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WIN SIGNALS -->
+    <div class="cell">
+      <div class="cell-label lbl-teal">Win Signals for Us</div>
+      <div class="signal-row">
+        <div class="signal"><div class="signal-icon">📈</div><div class="signal-text"><strong>Prospect has 100+ locations or aggressive growth plans.</strong> SynergySuite hasn't proven this. Crunchtime has. Make scale the question.</div></div>
+        <div class="signal"><div class="signal-icon">🏢</div><div class="signal-text"><strong>Enterprise or franchise brand with corporate oversight.</strong> Brand standards, audit trails, and ops execution depth matter — SynergySuite's edge in simplicity disappears here.</div></div>
+        <div class="signal"><div class="signal-icon">🌍</div><div class="signal-text"><strong>International operations.</strong> Crunchtime operates in 100+ countries. SynergySuite is not built for international complexity.</div></div>
+        <div class="signal"><div class="signal-icon">🔒</div><div class="signal-text"><strong>Food safety and compliance are critical.</strong> Crunchtime's food safety module and audit tooling is far deeper than SynergySuite's offering.</div></div>
+      </div>
+    </div>
+
+    <!-- WHERE WE WIN -->
+    <div class="cell">
+      <div class="cell-label lbl-teal">Where We Win</div>
+      <ul class="bc wins">
+        <li><strong>Enterprise scale proof</strong> — Chipotle (3,000+ units), Domino's, Five Guys. SynergySuite has no comparable customer reference at this scale.</li>
+        <li><strong>Feature breadth</strong> — Inventory, labor, kitchen management, ops execution, food safety, L&D — all native. SynergySuite's suite is narrower.</li>
+        <li><strong>POS ecosystem depth</strong> — 20+ native integrations vs. SynergySuite's more limited connector set.</li>
+        <li><strong>International capability</strong> — 100+ countries. SynergySuite is not built for global complexity.</li>
+        <li><strong>Track record</strong> — Crunchtime has been the enterprise standard for 25+ years. SynergySuite is a newer entrant without comparable longevity.</li>
+      </ul>
+    </div>
+
+    <!-- WHERE THEY PUSH BACK -->
+    <div class="cell">
+      <div class="cell-label lbl-gold">Their Attack Surface</div>
+      <ul class="bc gaps">
+        <li><strong>"Crunchtime is too complex."</strong> This is SynergySuite's primary wedge and it lands with growth-stage operators who don't have large ops teams. Know your prospect's headcount before you walk in.</li>
+        <li><strong>AI forecasting architecture.</strong> SynergySuite's AI engine auto-syncs prep, orders, and labor with demand. Crunchtime's AI story needs to be told proactively — don't let them frame us as behind.</li>
+        <li><strong>Pricing perception.</strong> SynergySuite is seen as more flexible for operators under 150 locations. If prospect is sub-100 locations and cost-sensitive, qualify carefully before over-investing in the deal.</li>
+        <li><strong>Implementation speed.</strong> SynergySuite claims faster time-to-value. Counter: speed without depth means rebuilding your stack in 2 years.</li>
+      </ul>
+    </div>
+
+    <!-- OBJECTIONS -->
+    <div class="cell">
+      <div class="cell-label lbl-navy">Objection Responses</div>
+      <div class="obj-block">
+        <div class="obj-q">"SynergySuite is simpler and our team will actually use it."</div>
+        <div class="obj-a"><em>"Simplicity is the right priority — and we've invested heavily in our implementation support to reduce the lift."</em> Then: "The operators who chose 'simpler' at 50 locations are rebuilding at 150. Crunchtime is the platform you won't need to replace. What's your 3-year location target?"</div>
+      </div>
+      <div class="obj-block">
+        <div class="obj-q">"SynergySuite's AI forecasting is more modern."</div>
+        <div class="obj-a"><em>"Crunchtime's AI connects inventory, labor, and kitchen production in a single demand signal — not just scheduling."</em> Our AI operates across the full ops lifecycle. SynergySuite's AI is primarily a scheduling optimizer. Ask them to show you AI-driven inventory reduction — they can't.</div>
+      </div>
+      <div class="obj-block">
+        <div class="obj-q">"Crunchtime is more expensive."</div>
+        <div class="obj-a">Run the math. <em>"A 3–5% food cost reduction on your revenue — what does that number look like? If the ROI is there in 12–18 months, is the price delta still the conversation?"</em> SynergySuite cannot produce a comparable food cost benchmark to counter this.</div>
+      </div>
+    </div>
+
+    <!-- PROOF + QUOTE -->
+    <div class="cell span2">
+      <div class="cell-label lbl-teal">Drop These Numbers</div>
+      <div class="proof-row" style="margin-bottom:14px;">
+        <span class="proof-stat">3–5% food cost savings</span>
+        <span class="proof-stat">100+ countries</span>
+        <span class="proof-stat">150K+ locations</span>
+        <span class="proof-chip">Chipotle 3,000+ units</span>
+        <span class="proof-chip">Domino's</span>
+        <span class="proof-chip">Five Guys</span>
+        <span class="proof-chip">850+ brands</span>
+        <span class="proof-chip">25+ years enterprise standard</span>
+      </div>
+      <div class="quote-strip">
+        <div class="qs-mark">"</div>
+        <div class="qs-body">
+          <div class="qs-text">We have seen improvements with labor costs, productivity too with our sales. We're able to open a new restaurant knowing we have this toolbox of forms and resources available to drive success.</div>
+          <div class="qs-attr">Skye Parker, Director of Operations — DMCP (Dunkin' Franchisee)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BUYING COMMITTEE -->
+    <div class="cell">
+      <div class="cell-label lbl-navy">Buying Committee</div>
+      <ul class="bc obj">
+        <li><strong>VP / Director of Ops</strong> — SynergySuite's champion is usually here. Flip the frame: simplicity vs. scale. What do they need to look like in 3 years?</li>
+        <li><strong>Owner / Franchisee</strong> — Often the economic buyer at this segment size. ROI math and the "last platform you'll need" argument both land here.</li>
+        <li><strong>IT / Ops Manager</strong> — Will respond to SynergySuite's implementation speed claim. Counter with our structured implementation team and reference customer timelines.</li>
+        <li><strong>Finance</strong> — Use the food cost ROI model. SynergySuite has no comparable benchmark number to put in front of finance.</li>
+      </ul>
+    </div>
+
+  </div><!-- /card-synergy -->
+
+</div><!-- /shell -->
+
+<script>
+function showCard(id, btn) {
+  document.querySelectorAll('.card-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.comp-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('card-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
