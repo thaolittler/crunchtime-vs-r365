@@ -1,0 +1,5 @@
+{
+  "routes": [
+    { "src": "/", "dest": "/crunchtime-vs-r365.html" }
+  ]
+}
